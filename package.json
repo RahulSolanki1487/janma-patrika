@@ -2,7 +2,7 @@
   "name": "janma-patrika",
   "version": "1.0.0",
   "private": true,
-  "description": "Vedic astrology and numerology web app in English and Hindi",
+  "description": "Vedic astrology and numerology web app in English, Hindi and Gujarati",
   "license": "MIT",
   "scripts": { "test": "node --test" }
 }
