@@ -46,6 +46,27 @@ test('numerology', () => {
   assert.deepEqual([n.mulank, n.bhagyank, n.year], [5, 7, 5]);
   assert.equal(J.nameNumbers('Arjun Mehra', 'chal').total, 32);
 });
+test('year view covers the year with dasha periods and transits', () => {
+  const c = J.chart(cases[0]), born = new Date(c.ms).getUTCFullYear(), v = J.yearView(c, born + 30);
+  assert.equal(v.periods[0].start, Date.UTC(born + 30, 0, 1));
+  assert.equal(v.periods.at(-1).end, Date.UTC(born + 31, 0, 1));
+  v.periods.slice(1).forEach((p, i) => assert.ok(Math.abs(p.start - v.periods[i].end) < 1000));
+  for (const { spans } of v.transits) {
+    assert.equal(spans[0].start, Date.UTC(born + 30, 0, 1));
+    assert.equal(spans.at(-1).end, Date.UTC(born + 31, 0, 1));
+  }
+  assert.ok([0, 1, 2].includes(v.level));
+  assert.equal(J.yearView(c, born - 1), null);
+  assert.equal(J.yearView(c, born).periods[0].start, c.ms);
+});
+test('saturn over the Moon sign is reported as sade sati', () => {
+  // Saturn was in sidereal Aquarius through 2024
+  const c = J.chart({ date: '1990-05-10', time: '10:30', unknown: false, lat: 28.6, lon: 77.2, zone: 'Asia/Kolkata' });
+  c.planets.find(p => p.id === 'Moon').sign = 10;
+  const v = J.yearView(c, 2024), saturn = v.transits.find(x => x.id === 'Saturn').spans;
+  assert.deepEqual(saturn.map(s => [s.sign, s.house, s.good]), [[10, 1, false]]);
+  assert.equal(v.sade.length, 1);
+});
 test('saptamsa counts from the sign itself when odd, from the 7th when even', () => {
   assert.deepEqual([0, 29, 65].map(J.saptamsa), [0, 6, 3]); // Aries, Aries, Gemini
   assert.deepEqual([31, 53, 119].map(J.saptamsa), [7, 0, 3]); // Taurus, Taurus, Cancer

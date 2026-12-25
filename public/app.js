@@ -149,7 +149,7 @@ function south(planets, first, key, name) {
 }
 
 /* ---------- page ---------- */
-let openMaha = null;
+let openMaha = null, yearTab = 1; // 0 past, 1 current, 2 next
 const chartCache = {};
 function chartOf(k) { const j = JSON.stringify(S[k]); if (chartCache[k]?.j !== j) chartCache[k] = { j, c: J.chart(birthOf(S[k])) }; return chartCache[k].c; }
 function shaky(k) { // does the Moon change sign or star that day?
@@ -182,7 +182,21 @@ function render() {
     + c.planets.map(x => row(pn(x.id), [x.dignity && t(x.dignity), x.retro && !['Rahu', 'Ketu'].includes(x.id) && t('retro')].filter(Boolean).join(', '), x.sign, x.deg) + `<td>${star(x.n)}<small>${t('pada')} ${x.pada}</small></td><td class="n">${x.house}</td></tr>`).join('');
   const g = c.panchang, ti = g.tithi % 15 === 14 ? (g.tithi === 14 ? 14 : 15) : g.tithi % 15;
   $('pan').innerHTML = [['tithi', `${t(g.tithi < 15 ? 'shukla' : 'krishna')} ${w(TITHI[ti])}`], ['vara', w(VARA[g.day])], ['yoga', w(YOGA[g.yoga])], ['karana', w(KARANA[g.karana])], ['sunrise', g.sunrise ? clock(g.sunrise, p) : '—'], ['mang', unk ? t('noLagna') : `${t(c.manglik ? 'yes' : 'no')} (${t('marsIn')} ${c.marsHouse})`]].map(([k, v]) => `<dt>${t(k)}</dt><dd>${v}</dd>`).join('');
-  renderDasha(c); renderAreas(c); renderNumbers(); renderMatch();
+  renderYear(c); renderDasha(c); renderAreas(c); renderNumbers(); renderMatch();
+}
+function renderYear(c) {
+  const now = Date.now(), year = new Date(now).getFullYear() + yearTab - 1, v = J.yearView(c, year);
+  const [y, m, d] = S.p.date.split('-').map(Number), minor = Date.UTC(y + 18, m - 1, d) > now;
+  $('ytabs').innerHTML = [0, 1, 2].map(i => `<button data-y="${i}" aria-pressed="${i === yearTab}">${t('y' + i)} <b>${new Date(now).getFullYear() + i - 1}</b></button>`).join('');
+  if (!v) { $('yview').innerHTML = `<p class="note">${t('beforeBirth')}</p>`; return; }
+  const span = s => [...new Set([monYear(s.start), monYear(s.end - 1)])].join(' – '), topic = h => HOUSES[h][(minor && HOUSES[h][2] ? 2 : 0) + S.lang];
+  const shown = ids => ids.filter(id => !(minor && AREAS[id][2]?.adult)).map(id => w(AREAS[id][0]));
+  const period = p => { const a = shown(p.areas); return `<li><b>${pn(p.maha)} – ${pn(p.id)}</b> <span class="soft">${span(p)}</span><br>${PLANETS[p.id][4 + S.lang]}<small>${t('yFocus')}: ${p.houses.map(topic).join('; ')}</small>${a.length ? `<small>${t('yLinks')}: ${a.join(', ')}</small>` : ''}</li>`; };
+  const move = (id, s) => `<li><b>${pn(id)}</b> ${sg(s.sign)} (${S.lang ? `भाव ${s.house}` : `house ${s.house}`}), ${t(s.good ? 'helpful' : 'testing')} <span class="soft">${span(s)}</span><small>${w(GOCHAR[id][s.good ? 0 : 1])}</small></li>`;
+  const n = J.birthNumbers(S.p.date, year).year;
+  $('yview').innerHTML = `${S.p.unknown ? `<p class="note">${t('moonCount')}</p>` : ''}<p class="run">${w(YEARS[v.level])}</p><p>${t('pyear')} ${n}: ${NUMBERS[n][6 + S.lang]}</p>${v.sade.length ? `<p class="note">${t('sade')} (${v.sade.map(span).join(', ')})</p>` : ''}
+  <div class="yc"><div><h3>${t('yDasha')}</h3><ul>${v.periods.map(period).join('')}</ul></div><div><h3>${t('yTransit')}</h3><ul>${v.transits.map(x => x.spans.map(s => move(x.id, s)).join('')).join('')}</ul></div></div>
+  <p class="small soft">${t('nowFoot')}</p>`;
 }
 function renderDasha(c) {
   const d = J.dasha(c.moon.lon, c.ms), now = Date.now(), a = d[0].start, z = d[8].end;
@@ -246,8 +260,9 @@ function start(d) {
   document.addEventListener('input', snap);
   $('areas').addEventListener('toggle', e => { const a = e.target.dataset.a; if (a) openAreas[e.target.open ? 'add' : 'delete'](a); }, true);
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-set] button'), m = e.target.closest('[data-m]');
+    const b = e.target.closest('[data-set] button'), m = e.target.closest('[data-m]'), yb = e.target.closest('[data-y]');
     if (b) { const k = b.parentNode.dataset.set; S[k] = k === 'lang' ? +b.dataset.v : b.dataset.v; save(); render(); }
+    if (yb) { yearTab = +yb.dataset.y; renderYear(chartOf('p')); $('ytabs').children[yearTab].focus(); }
     if (m) { openMaha = +m.dataset.m; renderDasha(chartOf('p')); $('maha').children[openMaha].focus(); if (innerWidth <= 820) $('antar').scrollIntoView({ block: 'nearest' }); }
   });
   render();

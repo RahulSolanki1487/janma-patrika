@@ -204,6 +204,35 @@
       .filter(s => s.end > s.start && planets.includes(s.id));
   }
 
+  /* ---------- one calendar year: running dasha and slow transits ---------- */
+  // Houses from the Moon where each slow planet is traditionally helpful
+  const gochar = { Jupiter: [2, 5, 7, 9, 11], Saturn: [3, 6, 11], Rahu: [3, 6, 11] };
+  function transits(moonSign, from, to) {
+    return Object.entries(gochar).map(([id, helpful]) => {
+      const spans = [];
+      for (let at = from; at < to; at += DAY) {
+        const s = sign(longitude(id, A.MakeTime(new Date(at)))), end = Math.min(at + DAY, to), last = spans[spans.length - 1];
+        if (last && last.sign === s) last.end = end;
+        else { const house = mod(s - moonSign, 12) + 1; spans.push({ sign: s, house, good: helpful.includes(house), start: at, end }); }
+      }
+      return { id, spans };
+    });
+  }
+  // Returns null for a year that ends before the birth
+  function yearView(c, year) {
+    const from = Math.max(Date.UTC(year, 0, 1), c.ms), to = Date.UTC(year + 1, 0, 1);
+    if (from >= to) return null;
+    const list = areas(c), moon = c.planets.find(p => p.id === 'Moon');
+    const periods = dasha(moon.lon, c.ms).flatMap(m => m.sub.filter(s => s.end > from && s.start < to).map(s => {
+      const houses = [c.planets.find(p => p.id === s.id).house, ...lords.map((l, i) => l === s.id ? mod(i - c.first, 12) + 1 : 0).filter(Boolean)];
+      return { maha: m.id, id: s.id, start: Math.max(s.start, from), end: Math.min(s.end, to), houses: [...new Set(houses)], areas: list.filter(a => a.planets.includes(s.id)).map(a => a.id) };
+    }));
+    const slow = transits(moon.sign, from, to), spans = slow.flatMap(x => x.spans);
+    const share = spans.reduce((n, s) => n + (s.good ? s.end - s.start : 0), 0) / spans.reduce((n, s) => n + s.end - s.start, 0);
+    const sade = slow.find(x => x.id === 'Saturn').spans.filter(s => [12, 1, 2].includes(s.house));
+    return { periods, transits: slow, sade, level: share < 1 / 3 ? 0 : share < 2 / 3 ? 1 : 2 };
+  }
+
   /* ---------- numerology ---------- */
   const digits = s => [...String(s)].reduce((a, c) => a + (+c || 0), 0);
   const reduce = (n, keep) => { while (n > 9 && !(keep && [11, 22, 33].includes(n))) n = digits(n); return n; };
@@ -223,6 +252,6 @@
     return { letters, total: all, name: reduce(all), vowels: v, soul: reduce(v), consonants: k, outer: reduce(k) };
   }
 
-  const api = { ids, chart, dasha, areas, windows, match, birthNumbers, nameNumbers, toUTC, zoneOffset, sign, star, navamsa, saptamsa, lords, yoniPts, mod, YEAR };
+  const api = { ids, chart, dasha, areas, windows, yearView, match, birthNumbers, nameNumbers, toUTC, zoneOffset, sign, star, navamsa, saptamsa, lords, yoniPts, mod, YEAR };
   if (typeof module !== 'undefined') module.exports = api; else root.Jyotish = api;
 })(typeof window !== 'undefined' ? window : globalThis);
