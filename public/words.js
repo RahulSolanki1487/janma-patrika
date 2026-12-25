@@ -79,7 +79,7 @@ const KVAL = {
   gana: [['Deva', 'देव'], ['Manushya', 'मनुष्य'], ['Rakshasa', 'राक्षस']],
   nadi: [['Adi', 'आदि'], ['Madhya', 'मध्य'], ['Antya', 'अन्त्य']]
 };
-// Life areas: title, one summary for weak, moderate and strong, then optional data: age gate and note.
+// Life areas: title, one summary for weak, moderate and strong, then optional data: age gate, period labels and footnote.
 const AREAS = {
   foreign: [['Foreign travel and settlement', 'विदेश यात्रा और निवास'], [
     ['Few of the traditional signs of living abroad are here. The chart leans towards the homeland.', 'विदेश में बसने के पारंपरिक योग कम हैं। कुंडली का झुकाव जन्मभूमि की ओर है।'],
@@ -98,11 +98,12 @@ const AREAS = {
     ['A fair number of wealth signs. Tradition reads regular income, with savings that build over time.', 'धन योग ठीक-ठाक हैं। परंपरा इसे नियमित आय और धीरे बढ़ती बचत मानती है।'],
     ['Most of the wealth signs are here. Tradition reads good earning and an ability to hold on to it.', 'अधिकतर धन योग हैं। परंपरा इसे अच्छी आय और उसे सँभालने की क्षमता मानती है।']]],
   children: [['Children', 'संतान'], [
-    ['Few of the traditional signs are here. This says nothing about whether you can or will have children.', 'पारंपरिक योग कम हैं। इससे यह तय नहीं होता कि आपको संतान हो सकती है या नहीं, या होगी या नहीं।'],
-    ['A fair number of supporting signs. Tradition reads children as a part of life that takes some care and patience.', 'सहायक योग ठीक-ठाक हैं। परंपरा संतान को जीवन का ऐसा पक्ष मानती है जिसमें कुछ देखभाल और धैर्य लगता है।'],
-    ['Most of the supporting signs are here. Tradition reads a warm and supportive bond with children.', 'अधिकतर सहायक योग हैं। परंपरा इसे संतान के साथ स्नेह और सहयोग भरा रिश्ता मानती है।']], {
+    ['Children are likely to come later, or after some effort and patience.*', 'संतान देर से, या कुछ प्रयास और धैर्य के बाद होने की संभावना है।*'],
+    ['Children are likely, possibly after some waiting.*', 'संतान होने की संभावना है, हो सकता है कुछ प्रतीक्षा के बाद।*'],
+    ['Children are strongly indicated, with a warm and supportive bond.*', 'संतान का प्रबल योग है, और उनसे स्नेह व सहयोग भरा रिश्ता रहने की संभावना है।*']], {
     adult: ['The children reading is shown from age 18.', 'संतान फल 18 वर्ष की आयु से दिखता है।'],
-    note: ['This reading does not tell whether, when or how many children someone will have, or their sex. For questions about fertility or pregnancy, see a doctor.', 'यह फल नहीं बताता कि किसी को संतान होगी या नहीं, कब होगी, कितनी होंगी या उनका लिंग क्या होगा। प्रजनन या गर्भावस्था से जुड़े प्रश्नों के लिए डॉक्टर से मिलें।']
+    periods: [['Likely period for a child now*', 'संतान का संभावित समय अभी*'], ['Next likely period for a child*', 'संतान का अगला संभावित समय*']],
+    footnote: ['* An assumption based on a general calculation, not a certain prediction. For questions about fertility or pregnancy, see a doctor.', '* यह सामान्य गणना पर आधारित अनुमान है, निश्चित भविष्यवाणी नहीं। प्रजनन या गर्भावस्था से जुड़े प्रश्नों के लिए डॉक्टर से मिलें।']
   }]
 };
 const CHECKS = {
@@ -143,7 +144,7 @@ const FIELDS = {
   Saturn: ['industry, operations, public service', 'उद्योग, संचालन, जनसेवा'], Rahu: ['technology, foreign firms, aviation', 'तकनीक, विदेशी कंपनियाँ, विमानन'], Ketu: ['research, analysis, healing arts', 'शोध, विश्लेषण, उपचार']
 };
 const TEXT = {
-  nLife: ['Life areas', 'जीवन'], life: ['Abroad, work, marriage, money and children', 'विदेश, करियर, विवाह, धन और संतान'], lifeHelp: ['How many of the traditional signs each chart has, and which periods in the next 10 years relate to them. These are signs to read, not predictions.', 'कुंडली में हर विषय के कितने पारंपरिक योग हैं, और अगले 10 वर्षों की कौन-सी दशाएँ उनसे जुड़ी हैं। ये संकेत हैं, भविष्यवाणी नहीं।'],
+  nLife: ['Life areas', 'जीवन'], life: ['Abroad, work, marriage, money and children', 'विदेश, करियर, विवाह, धन और संतान'], lifeHelp: ['How many of the traditional signs each chart has, and which periods in the next 10 years relate to them. These are signs to read, not certainties.', 'कुंडली में हर विषय के कितने पारंपरिक योग हैं, और अगले 10 वर्षों की कौन-सी दशाएँ उनसे जुड़ी हैं। ये संकेत हैं, निश्चित बातें नहीं।'],
   l0: ['Weak', 'कमज़ोर'], l1: ['Moderate', 'मध्यम'], l2: ['Strong', 'प्रबल'], nextp: ['Next related period', 'अगली संबंधित दशा'], nowp: ['Related period now', 'अभी संबंधित दशा'], nop: ['No related sub-period in the next 10 years.', 'अगले 10 वर्षों में कोई संबंधित अंतर्दशा नहीं।'],
   why: ['See the reasons and dates', 'कारण और तिथियाँ देखें'], found: ['Found in this chart', 'इस कुंडली में हैं'], missing: ['Not found', 'नहीं हैं'], periods: ['Related periods', 'संबंधित दशाएँ'], fieldsL: ['Fields tradition links to this chart', 'परंपरा में इस कुंडली से जुड़े क्षेत्र'],
   bothNote: ['Darker bars are periods where both the main and sub-period planets relate.', 'गहरी पट्टी में महादशा और अंतर्दशा दोनों के ग्रह संबंधित हैं।'], country: ['The rules speak of foreign lands in general. They can’t name a country such as the USA, or say whether a visa will come.', 'नियम केवल “विदेश” बताते हैं। वे अमेरिका जैसा देश या वीज़ा मिलना नहीं बता सकते।'],
