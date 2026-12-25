@@ -47,7 +47,7 @@ const clock = (ms, p) => tzOf(p) ? fmt(ms, { hour: 'numeric', minute: '2-digit' 
 const picked = {};
 function buildForm(k) {
   const L = (key, inner, cls = '') => `<label class="${cls}"><span data-t="${key}"></span>${inner}</label>`;
-  $('f-' + k).innerHTML = `${k === 'p' ? '<h2 data-t="birth" style="font-size:30px"></h2>' : `<div class="lab"><span data-t="role"></span><div class="seg" role="group" data-set="role" style="justify-self:start"><button type="button" data-v="groom" data-t="groom"></button><button type="button" data-v="bride" data-t="bride"></button></div></div>`}
+  $('f-' + k).innerHTML = `${k === 'p' ? '<h2 data-t="birth" style="font-size:30px"></h2>' : `<div class="lab"><span data-t="role"></span><div class="seg" role="group" data-set="role" data-label="role" style="justify-self:start"><button type="button" data-v="groom" data-t="groom"></button><button type="button" data-v="bride" data-t="bride"></button></div></div>`}
   ${L('name', `<input id="${k}-name" maxlength="60" autocomplete="off">`)}
   <div class="two">${L('date', `<input id="${k}-date" type="date" min="1800-01-01" max="2100-12-31">`)}${L('time', `<input id="${k}-time" type="time">`)}</div>
   <label class="tick"><input id="${k}-unknown" type="checkbox"><span data-t="unknown"></span></label>
@@ -164,6 +164,7 @@ function shaky(k) { // does the Moon change sign or star that day?
 function render() {
   document.documentElement.lang = ['en', 'hi', 'gu'][S.lang];
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
+  document.querySelectorAll('[data-label]').forEach(e => e.setAttribute('aria-label', t(e.dataset.label)));
   document.querySelectorAll('[data-set]').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(S[g.dataset.set]) === b.dataset.v)));
   for (const k of ['p', 'q']) if (picked[k]) $(k + '-place').value = label(picked[k]);
   const c = chartOf('p'), p = S.p, unk = p.unknown;

@@ -170,6 +170,7 @@ const FIELDS = {
   Saturn: ['industry, operations, public service', 'उद्योग, संचालन, जनसेवा'], Rahu: ['technology, foreign companies, aviation', 'तकनीक, विदेशी कंपनियाँ, हवाई सेवा'], Ketu: ['research, analysis, healing', 'खोज, विश्लेषण, इलाज से जुड़े काम']
 };
 const TEXT = {
+  skip: ['Skip to content', 'सीधे मुख्य सामग्री पर जाएँ'], qL: ['Question', 'सवाल'], yearL: ['Year', 'साल'], navL: ['Sections', 'पेज के हिस्से'], styleL: ['Chart style', 'कुंडली की शैली'],
   nNow: ['Now', 'अभी'], nowH: ['What is happening with life', 'जीवन में क्या चल रहा है'],
   y0: ['Past year', 'बीता साल'], y1: ['Current year', 'यह साल'], y2: ['Next year', 'अगला साल'], beforeBirth: ['This year is before the birth date.', 'यह साल जन्म से पहले का है।'],
   yDasha: ['Your life periods this year', 'इस साल के आपके समय-खंड'], yFocus: ['What gets attention', 'किन बातों पर ज़ोर'], yLinks: ['Connected topics', 'जुड़े विषय'], yTransit: ['Where the slow planets are moving', 'धीमे ग्रह कहाँ चल रहे हैं'],
