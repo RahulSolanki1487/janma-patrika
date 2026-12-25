@@ -104,7 +104,7 @@ function submit(k) {
   $(k + '-err').textContent = err ? t(err) : '';
   if (err) { $(k + '-' + bad).focus(); return; }
   if (!v.time) v.time = '12:00';
-  S[k] = v; if (k === 'p') { S.sample = false; openMaha = null; }
+  S[k] = v; if (k === 'p') { S.sample = false; openMaha = null; } else S.matched = true;
   save(); render();
   const out = k === 'p' ? $('chart') : $('mout');
   if (out.getBoundingClientRect().top > innerHeight * .7) out.scrollIntoView();
@@ -163,6 +163,7 @@ function shaky(k) { // does the Moon change sign or star that day?
 }
 function render() {
   document.documentElement.lang = ['en', 'hi', 'gu'][S.lang];
+  document.body.classList.toggle('matched', !!S.matched);
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
   document.querySelectorAll('[data-label]').forEach(e => e.setAttribute('aria-label', t(e.dataset.label)));
   document.querySelectorAll('[data-set]').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(S[g.dataset.set]) === b.dataset.v)));
@@ -205,16 +206,19 @@ function ask(question) {
   $('log').scrollTop = $('log').lastElementChild.offsetTop - 60;
 }
 function renderYear(c) {
-  const now = Date.now(), year = new Date(now).getFullYear() + yearTab - 1, v = J.yearView(c, year);
-  const [y, m, d] = S.p.date.split('-').map(Number), minor = Date.UTC(y + 18, m - 1, d) > now;
+  const now = Date.now();
   $('ytabs').innerHTML = [0, 1, 2].map(i => `<button data-y="${i}" aria-pressed="${i === yearTab}">${t('y' + i)} <b>${new Date(now).getFullYear() + i - 1}</b></button>`).join('');
-  if (!v) { $('yview').innerHTML = `<p class="note">${t('beforeBirth')}</p>`; return; }
+  $('yview').innerHTML = yearHtml(c, new Date(now).getFullYear() + yearTab - 1);
+}
+function yearHtml(c, year) {
+  const v = J.yearView(c, year), minor = isMinor();
+  if (!v) return `<p class="note">${t('beforeBirth')}</p>`;
   const span = s => [...new Set([monYear(s.start), monYear(s.end - 1)])].join(' – '), topic = h => L(HOUSES[h], minor && HOUSES[h][2] ? 2 : 0);
   const shown = ids => ids.filter(id => !(minor && AREAS[id][2]?.adult)).map(id => w(AREAS[id][0]));
   const period = p => { const a = shown(p.areas); return `<li><b>${pn(p.maha)} – ${pn(p.id)}</b> <span class="soft">${span(p)}</span><br>${L(DETAIL[p.id][1])}<small>${t('yFocus')}: ${p.houses.map(topic).join('; ')}</small>${a.length ? `<small>${t('yLinks')}: ${a.join(', ')}</small>` : ''}</li>`; };
   const move = (id, s) => `<li><b>${pn(id)}</b> ${sg(s.sign)} (${tf('inHouse', s.house)}), ${t(s.good ? 'helpful' : 'testing')} <span class="soft">${span(s)}</span><small>${w(GOCHAR[id][s.good ? 0 : 1])}</small></li>`;
   const n = J.birthNumbers(S.p.date, year).year;
-  $('yview').innerHTML = `${S.p.unknown ? `<p class="note">${t('moonCount')}</p>` : ''}<p class="run">${w(YEARS[v.level])}</p><p>${t('pyear')} ${n}: ${L(NUMBERS[n], 6)}</p>${v.sade.length ? `<p class="note">${t('sade')} (${v.sade.map(span).join(', ')})</p>` : ''}
+  return `${S.p.unknown ? `<p class="note">${t('moonCount')}</p>` : ''}<p class="run">${w(YEARS[v.level])}</p><p>${t('pyear')} ${n}: ${L(NUMBERS[n], 6)}</p>${v.sade.length ? `<p class="note">${t('sade')} (${v.sade.map(span).join(', ')})</p>` : ''}
   <div class="yc"><div><h3>${t('yDasha')}</h3><ul>${v.periods.map(period).join('')}</ul></div><div><h3>${t('yTransit')}</h3><ul>${v.transits.map(x => x.spans.map(s => move(x.id, s)).join('')).join('')}</ul></div></div>
   <p class="small soft">${t('nowFoot')}</p>`;
 }
@@ -226,6 +230,19 @@ function renderExplain(c) {
     return `<article><h3>${tf('planetHead', pn(p.id), p.house, sg(p.sign))}</h3><p>${L(DETAIL[p.id][0])}</p><p>${tf('sitsIn', p.house, pick(HOUSES[p.house], p.house))} ${pick(HOUSE_LONG[p.house], p.house)}</p><p>${tf('signStyle', sg(p.sign), L(SIGNS[p.sign], 3))}</p><p>${strength}</p></article>`;
   }).join('');
 }
+/* ---------- PDF: the browser prints the page; this adds what the screen keeps behind tabs and taps ---------- */
+let closed = [], pageTitle = '';
+function beforePrint() {
+  const c = chartOf('p'), first = new Date().getFullYear() - 1;
+  const years = [0, 1, 2].map(i => `<h3 class="yh">${t('y' + i)} ${first + i}</h3>${yearHtml(c, first + i)}`).join('');
+  const dasha = J.dasha(c.moon.lon, c.ms).map(m => `<article><h3>${pn(m.id)}: ${monYear(m.start)} – ${monYear(m.end)}</h3><p>${L(DETAIL[m.id][1])}</p><ul>${m.sub.map(s => `<li>${pn(s.id)}: ${monYear(s.start)} – ${monYear(s.end)}</li>`).join('')}</ul></article>`).join('');
+  $('printall').innerHTML = `<section class="band"><div class="in"><h2>${t('nowH')}</h2>${years}</div></section><section class="band"><div class="in"><h2>${t('dasha')}</h2><div class="pd">${dasha}</div></div></section>`;
+  closed = [...document.querySelectorAll('#areas details:not([open])')];
+  closed.forEach(d => d.open = true);
+  pageTitle = document.title;
+  document.title = `${t('app')} - ${S.p.name || S.p.date}`;
+}
+function afterPrint() { closed.forEach(d => d.open = false); document.title = pageTitle; $('printall').innerHTML = ''; }
 function renderDasha(c) {
   const d = J.dasha(c.moon.lon, c.ms), now = Date.now(), a = d[0].start, z = d[8].end;
   const isNow = x => x.start <= now && now < x.end;
@@ -286,6 +303,9 @@ function start(d) {
   ['p', 'q'].forEach(k => { buildForm(k); fill(k, d?.[k] || S[k]); });
   document.addEventListener('input', snap);
   $('areas').addEventListener('toggle', e => { const a = e.target.dataset.a; if (a) openAreas[e.target.open ? 'add' : 'delete'](a); }, true);
+  addEventListener('beforeprint', beforePrint);
+  addEventListener('afterprint', afterPrint);
+  $('pdf').addEventListener('click', () => print());
   $('askf').addEventListener('submit', e => { e.preventDefault(); ask($('q').value); $('q').value = ''; });
   $('chips').addEventListener('click', e => { const b = e.target.closest('[data-ask]'); if (b) ask(b.dataset.ask); });
   document.addEventListener('click', e => {

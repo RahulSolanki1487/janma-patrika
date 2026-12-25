@@ -11,6 +11,7 @@ A Vedic astrology and numerology web app in English, Hindi and Gujarati. Plain H
 - "What is happening with life": past, current and next calendar year, from dasha periods, Saturn, Jupiter and Rahu transits from the Moon sign, and the personal year
 - Readings for foreign settlement, career, marriage, money and children, with related periods for the next 10 years
 - Ashtakoota matching out of 36
+- Download the full report as a PDF, through the browser's print window
 - A chat box that answers questions from the calculated chart, in the browser. It matches keywords; it is not an AI model
 - Mulank, Bhagyank, personal year, and Chaldean or Pythagorean name numbers
 
