@@ -1,6 +1,6 @@
 # Janma Patrika
 
-A Vedic astrology and numerology web app in English and Hindi. Plain HTML, CSS and JavaScript: no build step, server or database.
+A Vedic astrology and numerology web app in English, Hindi and Gujarati. Plain HTML, CSS and JavaScript: no build step, server or database.
 
 ## Features
 
@@ -10,6 +10,7 @@ A Vedic astrology and numerology web app in English and Hindi. Plain HTML, CSS a
 - "What is happening with life": past, current and next calendar year, from dasha periods, Saturn, Jupiter and Rahu transits from the Moon sign, and the personal year
 - Readings for foreign settlement, career, marriage, money and children, with related periods for the next 10 years
 - Ashtakoota matching out of 36
+- A chat box that answers questions from the calculated chart, in the browser. It matches keywords; it is not an AI model
 - Mulank, Bhagyank, personal year, and Chaldean or Pythagorean name numbers
 
 Birth details are saved only in the visitor's browser.
@@ -39,6 +40,8 @@ To use Cloudflare Pages instead, set the framework preset to None, leave the bui
 | --- | --- |
 | `public/engine.js` | All calculations, with no page code |
 | `public/words.js` | All text, as `[English, Hindi]` pairs |
+| `public/words-gu.js` | The Gujarati text |
+| `public/chat.js` | Matches a typed question to a topic and answers from the chart |
 | `public/app.js` | Forms, charts and page rendering |
 | `public/cities.js` | Places, coordinates and time zones |
 | `test/` | Checks against Swiss Ephemeris positions and saved PyJHora comparison results |
@@ -46,6 +49,8 @@ To use Cloudflare Pages instead, set the framework preset to None, leave the bui
 ## Method
 
 Lahiri ayanamsa, whole-sign houses, mean lunar node and a 365.25-day dasha year. The weak, moderate and strong ratings are this app's own scoring, not a classical standard.
+
+Predictions come from calculation and fixed, pre-written text. No AI model is called to make them, and the page says so.
 
 The children reading says whether children are likely and in which periods. It is an assumption based on a general calculation, not a certain prediction, and it says nothing about a child's sex.
 
@@ -72,7 +77,7 @@ The web sources below are astrology websites, not classical texts. PyJHora 5.0.8
 | Matching total | Sum of the eight | Raw totals agreed with PyJHora for only 100 of 500 couples, because of the differences above. |
 | Numerology letter values | [AstroTalk (Chaldean)](https://astrotalk.com/numerology-in-hindi/chaldean), [Numerologist.com (Pythagorean)](https://numerologist.com/numerology/name-numerology-calculation) | All 26 letters match in each. |
 
-Dasha themes, readings, life-area scoring (including children) and Hindi text have not been reviewed by an expert. Mangal dosha, exalted or debilitated marks, the saptamsa (D7) sign, transits and the yearly reading, numerology calculations beyond the letter values, births above 60 degrees latitude and unknown birth times were not compared.
+Dasha themes, readings, life-area scoring (including children) and the Hindi and Gujarati text have not been reviewed by an expert. Mangal dosha, exalted or debilitated marks, the saptamsa (D7) sign, transits and the yearly reading, numerology calculations beyond the letter values, births above 60 degrees latitude and unknown birth times were not compared.
 
 **Time zone limit.** Browsers merge some time zones before 1970, so 36 of the listed cities, none in India, can get a UTC offset that is wrong by up to 2 hours for births up to 1965. The app shows a note for these; enter the coordinates and UTC offset by hand.
 

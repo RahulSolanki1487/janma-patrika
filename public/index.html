@@ -4,15 +4,15 @@
 <meta name="description" content="Free Vedic kundli, navamsa, Vimshottari dasha, kundli matching and numerology in English and Hindi. Birth details stay in your browser.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&family=Rozha+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&family=Mukta+Vaani:wght@400;500;700&family=Noto+Serif+Gujarati:wght@400;600&family=Rozha+One&display=swap">
 <style>
 /* Printed panchang: vermilion field, turmeric accent, white paper, blue-black ink */
 :root{color-scheme:light dark;--bg:light-dark(#fffdf8,#1b0f10);--ink:light-dark(#1c1b3a,#f8ead2);--soft:light-dark(#5a5674,#c9b3a2);--red:light-dark(#c3161c,#8c1016);--mark:light-dark(#b81218,#ff8a78);--gold:light-dark(#ffc42e,#e5a81c);--line:light-dark(#d9b9a6,#5a3531);--card:light-dark(#fffdf8,#271617);--tint:light-dark(#fff0c4,#3a2414);--on:#fff8e6;--dark:#1c1b3a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:64px;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Mukta,'Noto Sans Devanagari','Nirmala UI',sans-serif;overflow-x:clip}
-h1,h2,h3,.big{font-family:'Rozha One','Noto Serif Devanagari',serif;font-weight:400;line-height:1.15;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Mukta,'Mukta Vaani','Noto Sans Gujarati','Noto Sans Devanagari','Nirmala UI',sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:'Rozha One','Noto Serif Gujarati','Noto Serif Devanagari',serif;font-weight:400;line-height:1.15;margin:0}
 h2{font-size:clamp(30px,4.4vw,44px)}h3{font-size:23px}p{margin:0;max-width:66ch}
 .band{padding:clamp(32px,5vw,64px) max(4vw,16px)}.in{max-width:1180px;margin:auto}
 .soft{color:var(--soft)}.small{font-size:15px}[hidden]{display:none!important}
@@ -57,7 +57,7 @@ svg.k{--p:#fffdf8;--l:#c3161c;--h:#ffe08a;--i:#1c1b3a;--n:#a5141a}
 <g fill="#d96a00"><circle cx="0" cy="8" r="3.4"/><circle cx="96" cy="8" r="3.4"/><circle cx="28" cy="21" r="3"/><circle cx="68" cy="21" r="3"/><circle cx="48" cy="26" r="3"/></g></pattern></defs><rect width="100%" height="58" fill="url(#tp)"/></svg>
 <div class="band" id="top"><div class="in">
 <header><div><h1 data-t="app">Janma Patrika</h1><p data-t="tag">Kundli, dasha, matching and numerology from a birth date</p></div>
-<div class="seg" role="group" aria-label="Language / भाषा" data-set="lang"><button data-v="0">English</button><button data-v="1" lang="hi">हिन्दी</button></div></header>
+<div class="seg" role="group" aria-label="Language / भाषा / ભાષા" data-set="lang"><button data-v="0">English</button><button data-v="1" lang="hi">हिन्दी</button><button data-v="2" lang="gu">ગુજરાતી</button></div></header>
 <div class="hero">
 <form class="card" id="f-p" novalidate></form>
 <section class="plate" id="chart" aria-live="polite"><header><h2 id="who"></h2><div class="seg" role="group" data-set="style"><button data-v="north" data-t="north">North Indian</button><button data-v="south" data-t="south">South Indian</button></div></header>
@@ -74,8 +74,8 @@ nav a{flex:none;color:inherit;text-decoration:none;font-weight:700;padding:11px 
 .note{margin-top:22px;padding:12px 16px;background:var(--tint);border-radius:4px;max-width:none}
 @media(max-width:820px){.hero,.trio{grid-template-columns:minmax(0,1fr)}.trio{gap:26px}}
 </style>
-<nav><div class="in"><a href="#reading" data-t="nKundli">Reading</a><a href="#now" data-t="nNow">Now</a><a href="#planets" data-t="nPlanets">Planets</a><a href="#dasha" data-t="nDasha">Dasha</a><a href="#life" data-t="nLife">Life areas</a><a href="#numbers" data-t="nNumbers">Numbers</a><a href="#matching" data-t="nMatch">Matching</a></div></nav>
-<section class="band" id="reading"><div class="in"><h2 data-t="reading">The three that matter most</h2><div class="trio" id="trio"></div><div id="notes"></div></div></section>
+<nav><div class="in"><a href="#reading" data-t="nKundli">Reading</a><a href="#now" data-t="nNow">Now</a><a href="#ask" data-t="nChat">Ask</a><a href="#planets" data-t="nPlanets">Planets</a><a href="#dasha" data-t="nDasha">Dasha</a><a href="#life" data-t="nLife">Life areas</a><a href="#numbers" data-t="nNumbers">Numbers</a><a href="#matching" data-t="nMatch">Matching</a></div></nav>
+<section class="band" id="reading"><div class="in"><h2 data-t="reading">The three that matter most</h2><div class="trio" id="trio"></div><div id="notes"></div><p class="note" data-t="noAI"></p></div></section>
 
 <style>
 #ytabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 14px}#ytabs button{min-height:48px;padding:8px 18px;border:2px solid var(--mark);border-radius:4px}#ytabs button[aria-pressed=true]{background:var(--mark);color:var(--on)}
@@ -83,6 +83,13 @@ nav a{flex:none;color:inherit;text-decoration:none;font-weight:700;padding:11px 
 @media(max-width:820px){.yc{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band" id="now"><div class="in"><h2 data-t="nowH">What is happening with life</h2><div id="ytabs" role="group"></div><div id="yview"></div></div></section>
+
+<style>
+#ask{padding-top:0}#chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}#chips button{min-height:44px;padding:6px 14px;border:1.5px solid var(--mark);border-radius:22px}
+#log{max-width:760px;max-height:420px;overflow-y:auto;position:relative}#log:empty{display:none}#log .me{margin:14px 0 6px auto;width:fit-content;background:var(--gold);color:var(--dark);padding:6px 12px;border-radius:8px}#log .bot{background:var(--tint);padding:8px 14px;border-radius:8px}#log .bot p+p{margin-top:6px}
+#askf{display:flex;gap:8px;max-width:760px;margin-top:14px}#askf input{flex:1;min-width:0}
+</style>
+<section class="band" id="ask"><div class="in"><h2 data-t="chatH">Ask about your chart</h2><p data-t="chatHelp" style="margin-top:6px"></p><div id="chips"></div><div id="log" role="log" aria-live="polite"></div><form id="askf"><input id="q" maxlength="200" autocomplete="off" aria-label="Question"><button class="go" data-t="ask">Ask</button></form></div></section>
 
 <style>
 #planets{padding-top:0}.pl{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,4vw,56px);margin-top:20px}
@@ -160,5 +167,5 @@ footer p{max-width:80ch}
 <p data-t="srcZone" style="margin-top:12px"></p>
 <p class="small soft" data-t="credit" style="margin-top:8px"></p></div></footer>
 
-<script src="astronomy.js"></script><script src="engine.js"></script><script src="cities.js"></script><script src="words.js"></script><script src="app.js"></script>
+<script src="astronomy.js"></script><script src="engine.js"></script><script src="cities.js"></script><script src="words.js"></script><script src="words-gu.js"></script><script src="chat.js"></script><script src="app.js"></script>
 </body></html>
