@@ -138,12 +138,43 @@ const CHECKS = {
   k5: ['Jupiter supports the 5th house or its lord', '5वें भाव या उसके स्वामी पर गुरु की कृपा'],
   k6: ['5th lord exalted or in its own sign, in the birth or saptamsa (D7) chart', 'पंचमेश जन्म कुंडली या सप्तांश (D7) कुंडली में उच्च या स्वराशि में']
 };
+// What each house covers; the last pair, where given, is used under age 18.
+const HOUSES = [null,
+  ['self and confidence', 'स्वयं और आत्मविश्वास'],
+  ['savings, family and speech', 'बचत, परिवार और वाणी'],
+  ['effort, courage and siblings', 'पराक्रम, साहस और भाई-बहन'],
+  ['home, mother and property', 'घर, माता और संपत्ति'],
+  ['learning, creativity and children', 'विद्या, रचनात्मकता और संतान', 'learning and creativity', 'विद्या और रचनात्मकता'],
+  ['competition, debts and daily health habits', 'प्रतिस्पर्धा, ऋण और स्वास्थ्य की दिनचर्या'],
+  ['partnership and marriage', 'साझेदारी और विवाह', 'friendships and teamwork', 'मित्रता और सहयोग'],
+  ['sudden change, shared money and research', 'अचानक बदलाव, साझा धन और शोध'],
+  ['luck, faith and higher study', 'भाग्य, आस्था और उच्च शिक्षा'],
+  ['work and reputation', 'कर्म और प्रतिष्ठा'],
+  ['income, friends and hopes', 'आय, मित्र और आकांक्षाएँ'],
+  ['expenses, faraway places and rest', 'खर्च, दूर स्थान और विश्राम']
+];
+// Transit from the Moon: what the planet brings in a helpful house, then in a testing one.
+const GOCHAR = {
+  Jupiter: [['Support for growth, learning and good advice.', 'वृद्धि, सीख और अच्छी सलाह का सहारा।'], ['Growth is slower. Plan carefully before expanding.', 'वृद्धि धीमी रहती है। विस्तार से पहले सोच-समझकर योजना बनाएँ।']],
+  Saturn: [['Steady effort tends to pay off.', 'लगातार परिश्रम का फल मिलने की प्रवृत्ति।'], ['More duty and delay. Patience and routine help.', 'ज़िम्मेदारी और विलंब अधिक। धैर्य और नियमितता से मदद मिलती है।']],
+  Rahu: [['Bold or unusual moves tend to work.', 'साहसी या लीक से हटकर कदम सफल होने की प्रवृत्ति।'], ['Restlessness and mixed signals. Check facts before big steps.', 'बेचैनी और उलझे संकेत। बड़े कदम से पहले तथ्य जाँचें।']]
+};
+const YEARS = [
+  ['A year that asks for effort and patience.*', 'परिश्रम और धैर्य माँगने वाला वर्ष।*'],
+  ['A mixed year, with openings and some delays.*', 'मिला-जुला वर्ष, अवसर भी और कुछ विलंब भी।*'],
+  ['A supportive year for moving plans forward.*', 'योजनाएँ आगे बढ़ाने के लिए अनुकूल वर्ष।*']
+];
 const FIELDS = {
   Sun: ['government, administration', 'सरकार, प्रशासन'], Moon: ['care, food, hospitality, the public', 'सेवा, भोजन, आतिथ्य, जनसंपर्क'], Mars: ['engineering, defence, property', 'इंजीनियरिंग, रक्षा, संपत्ति'],
   Mercury: ['software, trade, writing, accounts', 'सॉफ़्टवेयर, व्यापार, लेखन, लेखा'], Jupiter: ['teaching, law, finance, advice', 'शिक्षा, कानून, वित्त, सलाह'], Venus: ['design, media, luxury goods', 'डिज़ाइन, मीडिया, विलास वस्तुएँ'],
   Saturn: ['industry, operations, public service', 'उद्योग, संचालन, जनसेवा'], Rahu: ['technology, foreign firms, aviation', 'तकनीक, विदेशी कंपनियाँ, विमानन'], Ketu: ['research, analysis, healing arts', 'शोध, विश्लेषण, उपचार']
 };
 const TEXT = {
+  nNow: ['Now', 'अभी'], nowH: ['What is happening with life', 'जीवन में क्या चल रहा है'],
+  y0: ['Past year', 'बीता वर्ष'], y1: ['Current year', 'यह वर्ष'], y2: ['Next year', 'अगला वर्ष'], beforeBirth: ['This year is before the birth date.', 'यह वर्ष जन्म तिथि से पहले का है।'],
+  yDasha: ['Dasha periods running', 'चल रही दशाएँ'], yFocus: ['In focus', 'मुख्य विषय'], yLinks: ['Related life areas', 'संबंधित जीवन-क्षेत्र'], yTransit: ['Slow planets, counted from the Moon sign', 'धीमे ग्रह, चंद्र राशि से गिने हुए'],
+  helpful: ['Helpful', 'अनुकूल'], testing: ['Testing', 'परीक्षा वाला'], sade: ['Sade Sati (Saturn near the Moon sign) falls in this year. Tradition reads it as a time for patience and steady work, not as bad luck.', 'इस वर्ष साढ़े साती (चंद्र राशि के पास शनि) पड़ती है। परंपरा इसे धैर्य और लगन का समय मानती है, दुर्भाग्य नहीं।'],
+  nowFoot: ['* An assumption based on a general calculation, not a certain prediction.', '* यह सामान्य गणना पर आधारित अनुमान है, निश्चित भविष्यवाणी नहीं।'],
   nLife: ['Life areas', 'जीवन'], life: ['Abroad, work, marriage, money and children', 'विदेश, करियर, विवाह, धन और संतान'], lifeHelp: ['How many of the traditional signs each chart has, and which periods in the next 10 years relate to them. These are signs to read, not certainties.', 'कुंडली में हर विषय के कितने पारंपरिक योग हैं, और अगले 10 वर्षों की कौन-सी दशाएँ उनसे जुड़ी हैं। ये संकेत हैं, निश्चित बातें नहीं।'],
   l0: ['Weak', 'कमज़ोर'], l1: ['Moderate', 'मध्यम'], l2: ['Strong', 'प्रबल'], nextp: ['Next related period', 'अगली संबंधित दशा'], nowp: ['Related period now', 'अभी संबंधित दशा'], nop: ['No related sub-period in the next 10 years.', 'अगले 10 वर्षों में कोई संबंधित अंतर्दशा नहीं।'],
   why: ['See the reasons and dates', 'कारण और तिथियाँ देखें'], found: ['Found in this chart', 'इस कुंडली में हैं'], missing: ['Not found', 'नहीं हैं'], periods: ['Related periods', 'संबंधित दशाएँ'], fieldsL: ['Fields tradition links to this chart', 'परंपरा में इस कुंडली से जुड़े क्षेत्र'],
