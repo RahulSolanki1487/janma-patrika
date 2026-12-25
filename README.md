@@ -50,6 +50,8 @@ To use Cloudflare Pages instead, set the framework preset to None, leave the bui
 
 Lahiri ayanamsa, whole-sign houses, mean lunar node and a 365.25-day dasha year. The weak, moderate and strong ratings are this app's own scoring, not a classical standard.
 
+Predictions come from calculation and fixed, pre-written text. No AI model is called to make them, and the page says so.
+
 The children reading says whether children are likely and in which periods. It is an assumption based on a general calculation, not a certain prediction, and it says nothing about a child's sex.
 
 Astrology and numerology are traditions, not science. Don't base health, money or marriage decisions on them.
