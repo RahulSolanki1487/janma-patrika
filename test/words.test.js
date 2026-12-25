@@ -9,6 +9,7 @@ test('every English string has a Gujarati one', () => {
   at([...en.TITHI, ...en.VARA, ...en.YOGA, ...en.KARANA, ...Object.values(en.KVAL).flat()], [0]); at(Object.values(en.KOOTA), [0, 2]);
   for (const [title, sums, extra = {}] of Object.values(en.AREAS)) at([title, ...sums, ...[extra.adult, extra.footnote, ...(extra.periods || [])].filter(Boolean)], [0]);
   at([...Object.values(en.CHECKS), ...Object.values(en.FIELDS), ...Object.values(en.GOCHAR).flat(), ...en.YEARS], [0]);
+  at(Object.values(en.DETAIL).flat(), [0]); at(en.HOUSE_LONG.slice(1), [0, 2]); at(Object.values(en.STRENGTH), [0]);
   at(en.HOUSES.slice(1), [0, 2]); at(Object.values(en.TEXT), [0]);
   assert.deepEqual(missing, []);
 });

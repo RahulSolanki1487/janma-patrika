@@ -6,6 +6,7 @@ A Vedic astrology and numerology web app in English, Hindi and Gujarati. Plain H
 
 - Kundli (D1) and navamsa (D9) charts, North or South Indian style
 - Planet positions, birth panchang and Mangal dosha
+- "Your chart, explained": a plain-language paragraph for each of the nine planets
 - Vimshottari dasha with sub-periods
 - "What is happening with life": past, current and next calendar year, from dasha periods, Saturn, Jupiter and Rahu transits from the Moon sign, and the personal year
 - Readings for foreign settlement, career, marriage, money and children, with related periods for the next 10 years

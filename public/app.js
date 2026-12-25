@@ -11,7 +11,7 @@ let S = {
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 // Text rows hold English then Hindi from position i; Gujarati is looked up by the English string.
-const GU = buildGujarati({ SIGNS, STARS, PLANETS, NUMBERS, TITHI, VARA, YOGA, KARANA, KOOTA, KVAL, AREAS, CHECKS, HOUSES, GOCHAR, YEARS, FIELDS, TEXT });
+const GU = buildGujarati({ SIGNS, STARS, PLANETS, NUMBERS, TITHI, VARA, YOGA, KARANA, KOOTA, KVAL, AREAS, CHECKS, HOUSES, GOCHAR, YEARS, DETAIL, HOUSE_LONG, STRENGTH, FIELDS, TEXT });
 const L = (row, i = 0) => S.lang === 2 ? GU.get(row[i]) ?? row[i] : row[i + S.lang];
 const w = row => L(row), t = k => w(TEXT[k]);
 const tf = (k, ...v) => t(k).replace(/\{(\d)\}/g, (_, i) => v[i]);
@@ -187,7 +187,7 @@ function render() {
     + c.planets.map(x => row(pn(x.id), [x.dignity && t(x.dignity), x.retro && !['Rahu', 'Ketu'].includes(x.id) && t('retro')].filter(Boolean).join(', '), x.sign, x.deg) + `<td>${star(x.n)}<small>${t('pada')} ${x.pada}</small></td><td class="n">${x.house}</td></tr>`).join('');
   const g = c.panchang, ti = g.tithi % 15 === 14 ? (g.tithi === 14 ? 14 : 15) : g.tithi % 15;
   $('pan').innerHTML = [['tithi', `${t(g.tithi < 15 ? 'shukla' : 'krishna')} ${w(TITHI[ti])}`], ['vara', w(VARA[g.day])], ['yoga', w(YOGA[g.yoga])], ['karana', w(KARANA[g.karana])], ['sunrise', g.sunrise ? clock(g.sunrise, p) : '—'], ['mang', unk ? t('noLagna') : `${t(c.manglik ? 'yes' : 'no')} (${t('marsIn')} ${c.marsHouse})`]].map(([k, v]) => `<dt>${t(k)}</dt><dd>${v}</dd>`).join('');
-  renderYear(c); renderDasha(c); renderAreas(c); renderNumbers(); renderMatch(); renderChat();
+  renderYear(c); renderExplain(c); renderDasha(c); renderAreas(c); renderNumbers(); renderMatch(); renderChat();
 }
 let chatFor = '';
 function renderChat() {
@@ -199,7 +199,7 @@ function renderChat() {
 function ask(question) {
   if (!question.trim()) return;
   const [y, m, d] = S.p.date.split('-').map(Number), now = Date.now();
-  const say = { t, tf, w, L, pn, sg, monYear, AREAS, YEARS, NUMBERS, PLANETS, SIGNS, STARS };
+  const say = { t, tf, w, L, pn, sg, monYear, AREAS, YEARS, NUMBERS, PLANETS, SIGNS, STARS, DETAIL };
   const lines = Chat.answer({ J, c: chartOf('p'), now, minor: Date.UTC(y + 18, m - 1, d) > now, unknown: S.p.unknown, date: S.p.date, say }, question);
   $('log').insertAdjacentHTML('beforeend', `<p class="me">${esc(question)}</p><div class="bot">${lines.map(x => `<p>${esc(x)}</p>`).join('')}</div>`);
   $('log').scrollTop = $('log').lastElementChild.offsetTop - 60;
@@ -211,22 +211,30 @@ function renderYear(c) {
   if (!v) { $('yview').innerHTML = `<p class="note">${t('beforeBirth')}</p>`; return; }
   const span = s => [...new Set([monYear(s.start), monYear(s.end - 1)])].join(' – '), topic = h => L(HOUSES[h], minor && HOUSES[h][2] ? 2 : 0);
   const shown = ids => ids.filter(id => !(minor && AREAS[id][2]?.adult)).map(id => w(AREAS[id][0]));
-  const period = p => { const a = shown(p.areas); return `<li><b>${pn(p.maha)} – ${pn(p.id)}</b> <span class="soft">${span(p)}</span><br>${L(PLANETS[p.id], 4)}<small>${t('yFocus')}: ${p.houses.map(topic).join('; ')}</small>${a.length ? `<small>${t('yLinks')}: ${a.join(', ')}</small>` : ''}</li>`; };
+  const period = p => { const a = shown(p.areas); return `<li><b>${pn(p.maha)} – ${pn(p.id)}</b> <span class="soft">${span(p)}</span><br>${L(DETAIL[p.id][1])}<small>${t('yFocus')}: ${p.houses.map(topic).join('; ')}</small>${a.length ? `<small>${t('yLinks')}: ${a.join(', ')}</small>` : ''}</li>`; };
   const move = (id, s) => `<li><b>${pn(id)}</b> ${sg(s.sign)} (${tf('inHouse', s.house)}), ${t(s.good ? 'helpful' : 'testing')} <span class="soft">${span(s)}</span><small>${w(GOCHAR[id][s.good ? 0 : 1])}</small></li>`;
   const n = J.birthNumbers(S.p.date, year).year;
   $('yview').innerHTML = `${S.p.unknown ? `<p class="note">${t('moonCount')}</p>` : ''}<p class="run">${w(YEARS[v.level])}</p><p>${t('pyear')} ${n}: ${L(NUMBERS[n], 6)}</p>${v.sade.length ? `<p class="note">${t('sade')} (${v.sade.map(span).join(', ')})</p>` : ''}
   <div class="yc"><div><h3>${t('yDasha')}</h3><ul>${v.periods.map(period).join('')}</ul></div><div><h3>${t('yTransit')}</h3><ul>${v.transits.map(x => x.spans.map(s => move(x.id, s)).join('')).join('')}</ul></div></div>
   <p class="small soft">${t('nowFoot')}</p>`;
 }
+const isMinor = () => { const [y, m, d] = S.p.date.split('-').map(Number); return Date.UTC(y + 18, m - 1, d) > Date.now(); };
+function renderExplain(c) {
+  const minor = isMinor(), pick = (row, h) => L(row, minor && row[2] && (h === 5 || h === 7) ? 2 : 0);
+  $('explain').innerHTML = (S.p.unknown ? `<p class="note">${t('moonCount')}</p>` : '') + c.planets.map(p => {
+    const strength = [L(STRENGTH[p.dignity || 'normal']), p.retro && !['Rahu', 'Ketu'].includes(p.id) ? L(STRENGTH.retro) : ''].join(' ');
+    return `<article><h3>${tf('planetHead', pn(p.id), p.house, sg(p.sign))}</h3><p>${L(DETAIL[p.id][0])}</p><p>${tf('sitsIn', p.house, pick(HOUSES[p.house], p.house))} ${pick(HOUSE_LONG[p.house], p.house)}</p><p>${tf('signStyle', sg(p.sign), L(SIGNS[p.sign], 3))}</p><p>${strength}</p></article>`;
+  }).join('');
+}
 function renderDasha(c) {
   const d = J.dasha(c.moon.lon, c.ms), now = Date.now(), a = d[0].start, z = d[8].end;
   const isNow = x => x.start <= now && now < x.end;
   const cur = d.findIndex(isNow), sel = openMaha ?? Math.max(cur, 0), cs = cur >= 0 && d[cur].sub.find(isNow);
-  $('run').textContent = cs ? `${tf('runLine', t('running'), pn(d[cur].id), pn(cs.id), monYear(cs.end))} ${L(PLANETS[d[cur].id], 4)}` : '';
+  $('run').textContent = cs ? `${tf('runLine', t('running'), pn(d[cur].id), pn(cs.id), monYear(cs.end))} ${L(DETAIL[d[cur].id][1])}` : '';
   const yr = ms => new Date(ms).getUTCFullYear(), pc = x => ((x - a) / (z - a) * 100).toFixed(2);
   $('maha').innerHTML = d.map((x, i) => `<button data-m="${i}" class="${i === cur ? 'cur' : ''}" aria-pressed="${i === sel}"><b>${pn(x.id)}</b><i><s style="left:${pc(x.start)}%;width:${pc(x.end) - pc(x.start)}%"></s>${i === cur ? `<u style="left:${pc(now)}%"></u>` : ''}</i><span class="yr">${yr(x.start)}–${yr(x.end)}</span></button>`).join('');
   const x = d[sel];
-  $('antar').innerHTML = `<h3>${tf('subOf', pn(x.id))}</h3><p>${L(PLANETS[x.id], 4)}</p><ul>${x.sub.map(s => `<li class="${isNow(s) ? 'cur' : ''}"><span>${pn(s.id)}${isNow(s) ? ` (${t('now')})` : ''}</span><span>${monYear(s.start)} – ${monYear(s.end)}</span></li>`).join('')}</ul>`;
+  $('antar').innerHTML = `<h3>${tf('subOf', pn(x.id))}</h3><p>${L(DETAIL[x.id][0])} ${L(DETAIL[x.id][1])}</p><ul>${x.sub.map(s => `<li class="${isNow(s) ? 'cur' : ''}"><span>${pn(s.id)}${isNow(s) ? ` (${t('now')})` : ''}</span><span>${monYear(s.start)} – ${monYear(s.end)}</span></li>`).join('')}</ul>`;
 }
 const openAreas = new Set();
 function renderAreas(c) {

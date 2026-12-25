@@ -63,13 +63,13 @@
       if (!v) return [say.t('beforeBirth')];
       const n = J.birthNumbers(x.date, year).year;
       return [`${year}: ${say.w(say.YEARS[v.level])}`, `${say.t('pyear')} ${n}: ${say.L(say.NUMBERS[n], 6)}`,
-        ...v.periods.map(p => `${pair(x, p)} (${span(x, p.start, p.end - 1)}): ${say.L(say.PLANETS[p.id], 4)}`),
+        ...v.periods.map(p => `${pair(x, p)} (${span(x, p.start, p.end - 1)}): ${say.L(say.DETAIL[p.id][1], 0)}`),
         ...(v.sade.length ? [say.t('sade')] : []), say.t('nowFoot'), ...moonNote(x)];
     },
     period: x => {
       const { J, c, now, say } = x, running = s => s.start <= now && now < s.end;
       const m = J.dasha(c.moon.lon, c.ms).find(running), s = m && m.sub.find(running);
-      return s ? [say.tf('runLine', say.t('running'), say.pn(m.id), say.pn(s.id), say.monYear(s.end)), say.L(say.PLANETS[s.id], 4)] : [say.t('chatHelpMe')];
+      return s ? [say.tf('runLine', say.t('running'), say.pn(m.id), say.pn(s.id), say.monYear(s.end)), say.L(say.DETAIL[s.id][0], 0), say.L(say.DETAIL[s.id][1], 0)] : [say.t('chatHelpMe')];
     },
     signs: x => {
       const { J, c, say } = x, m = c.moon;
