@@ -46,3 +46,34 @@ test('numerology', () => {
   assert.deepEqual([n.mulank, n.bhagyank, n.year], [5, 7, 5]);
   assert.equal(J.nameNumbers('Arjun Mehra', 'chal').total, 32);
 });
+test('saptamsa counts from the sign itself when odd, from the 7th when even', () => {
+  assert.deepEqual([0, 29, 65].map(J.saptamsa), [0, 6, 3]); // Aries, Aries, Gemini
+  assert.deepEqual([31, 53, 119].map(J.saptamsa), [7, 0, 3]); // Taurus, Taurus, Cancer
+});
+// Aries first house, so the 5th is Leo and its lord the Sun; planets not given sit in Gemini
+const childrenOf = (lons, dignities = {}) => J.areas({ first: 0, planets: J.ids.map(id => {
+  const lon = lons[id] ?? 65;
+  return { id, lon, sign: J.sign(lon), house: J.sign(lon) + 1, nav: J.navamsa(lon), dignity: dignities[id] || '' };
+}) }).find(a => a.id === 'children');
+test('children area has six checks worth 8, listed last', () => {
+  const a = childrenOf({});
+  assert.deepEqual(a.checks.map(c => c.id), ['k1', 'k2', 'k3', 'k4', 'k5', 'k6']);
+  assert.equal(a.max, 8);
+  assert.equal(J.areas(J.chart(cases[0])).at(-1).id, 'children');
+});
+test('children checks: found and not found', () => {
+  const found = (id, lons, dignities) => childrenOf(lons, dignities).checks.find(c => c.id === id).found;
+  const pairs = {
+    k1: [[{ Sun: 305 }], [{ Sun: 155 }]], // 11th, 6th
+    k2: [[{ Jupiter: 335 }, { Jupiter: 'own' }], [{ Jupiter: 65 }]], // own sign in the 12th, plain 3rd
+    k3: [[{ Venus: 125 }], [{}]],
+    k4: [[{}], [{ Saturn: 125 }]],
+    k5: [[{ Jupiter: 125 }], [{ Jupiter: 35, Sun: 65 }]],
+    k6: [[{ Sun: 53 }], [{ Sun: 31 }]] // Taurus: D7 Aries (exalted), D7 Scorpio
+  };
+  for (const [id, [yes, no]] of Object.entries(pairs)) {
+    assert.equal(found(id, ...yes), true, `${id} found`);
+    assert.equal(found(id, ...no), false, `${id} not found`);
+  }
+  assert.equal(found('k6', { Sun: 125 }, { Sun: 'own' }), true, 'k6 birth sign');
+});

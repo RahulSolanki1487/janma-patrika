@@ -44,6 +44,8 @@
   }
   const sign = l => Math.floor(l / 30) % 12;
   const navamsa = l => Math.floor(l / (30 / 9)) % 12;
+  // D7: odd signs count from themselves, even signs from the 7th
+  const saptamsa = l => (sign(l) + (sign(l) % 2 ? 6 : 0) + Math.floor(l % 30 / (30 / 7))) % 12;
   const star = l => ({ n: Math.floor(l / NAK) % 27, pada: Math.floor(l % NAK / (NAK / 4)) + 1 });
   const lords = ['Mars', 'Venus', 'Mercury', 'Moon', 'Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Saturn', 'Jupiter'];
   const exalt = { Sun: 0, Moon: 1, Mars: 9, Mercury: 5, Jupiter: 3, Venus: 11, Saturn: 6 };
@@ -178,10 +180,18 @@
         ['w4', 1, ...some([...only(2, kind), ...only(11, kind)])],
         ['w5', 1, ...one(inside(ruler(1), [2, 11]), L(1))],
         ['w6', 1, ...one(firm('Jupiter') || inside('Jupiter', good), ['Jupiter', 0])]
+      ],
+      children: [
+        ['k1', 2, ...one(inside(ruler(5), [...good, 11]), L(5))],
+        ['k2', 2, ...one(firm('Jupiter') || inside('Jupiter', good), ['Jupiter', 0])],
+        ['k3', 1, ...some(only(5, kind))],
+        ['k4', 1, only(5, hard).length === 0, only(5, hard)],
+        ['k5', 1, ...jup(5)],
+        ['k6', 1, ...one(firm(ruler(5)) || ['own', 'exalted'].includes(dignity(ruler(5), saptamsa(by[ruler(5)].lon))), L(5))]
       ]
     };
     const ids1 = h => dwell(h).map(x => x[0]);
-    const active = { foreign: ['Rahu', ruler(12), ruler(9), ...ids1(12)], career: [ruler(10), ...ids1(10)], marriage: ['Venus', ruler(7), ...ids1(7)], money: [ruler(2), ruler(11), ...ids1(2), ...ids1(11)] };
+    const active = { foreign: ['Rahu', ruler(12), ruler(9), ...ids1(12)], career: [ruler(10), ...ids1(10)], marriage: ['Venus', ruler(7), ...ids1(7)], money: [ruler(2), ruler(11), ...ids1(2), ...ids1(11)], children: ['Jupiter', ruler(5), ...ids1(5)] };
     return Object.entries(rules).map(([id, list]) => {
       const checks = list.map(([k, weight, found, who]) => ({ id: k, weight, found, who: who.map(([p, rules]) => ({ id: p, rules, house: at(p) })) }));
       const max = checks.reduce((s, x) => s + x.weight, 0), score = checks.reduce((s, x) => s + (x.found ? x.weight : 0), 0);
@@ -213,6 +223,6 @@
     return { letters, total: all, name: reduce(all), vowels: v, soul: reduce(v), consonants: k, outer: reduce(k) };
   }
 
-  const api = { ids, chart, dasha, areas, windows, match, birthNumbers, nameNumbers, toUTC, zoneOffset, sign, star, navamsa, lords, yoniPts, mod, YEAR };
+  const api = { ids, chart, dasha, areas, windows, match, birthNumbers, nameNumbers, toUTC, zoneOffset, sign, star, navamsa, saptamsa, lords, yoniPts, mod, YEAR };
   if (typeof module !== 'undefined') module.exports = api; else root.Jyotish = api;
 })(typeof window !== 'undefined' ? window : globalThis);
