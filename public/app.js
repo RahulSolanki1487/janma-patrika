@@ -204,17 +204,17 @@ function renderAreas(c) {
   $('lifenote').innerHTML = S.p.unknown ? `<p class="note">${t('moonCount')}</p>` : '';
   const y0 = new Date(now).getFullYear();
   $('areas').innerHTML = J.areas(c).map(a => {
-    const [title, sums] = AREAS[a.id];
-    if (a.id === 'marriage' && adult > now) return `<article><h3>${w(title)}</h3><p>${t('adult')}</p></article>`;
+    const [title, sums, extra = {}] = AREAS[a.id];
+    if (extra.adult && adult > now) return `<article><h3>${w(title)}</h3><p>${w(extra.adult)}</p></article>`;
     const win = J.windows(d, a.planets, now, end), n = win[0], yes = a.checks.filter(x => x.found), no = a.checks.filter(x => !x.found);
     const pair = s => `${pn(s.maha)} – ${pn(s.id)}`, span = s => `${s.start === now ? t('now') : monYear(s.start)} – ${monYear(s.full)}`;
     return `<article><h3>${w(title)}</h3><div class="lv"><i aria-hidden="true">${[0, 1, 2].map(i => `<s class="${i <= a.level ? 'on' : ''}"></s>`).join('')}</i>${t('l' + a.level)}</div><p>${w(sums[a.level])}</p>
     <div><div class="ten" aria-hidden="true">${win.map(s => `<s class="${s.both ? 'both' : ''}" style="left:${(s.start - now) / (end - now) * 100}%;width:${(s.end - s.start) / (end - now) * 100}%"></s>`).join('')}</div><div class="yrs"><span>${y0}</span><span>${y0 + 5}</span><span>${y0 + 10}</span></div></div>
-    <p>${n ? `<b>${t(n.start === now ? 'nowp' : 'nextp')}:</b> ${pair(n)}, ${span(n)}` : t('nop')}</p>
+    <p>${n ? `<b>${extra.periods ? w(extra.periods[n.start === now ? 0 : 1]) : t(n.start === now ? 'nowp' : 'nextp')}:</b> ${pair(n)}, ${span(n)}` : t('nop')}</p>
     <details class="why" data-a="${a.id}" ${openAreas.has(a.id) ? 'open' : ''}><summary>${t('why')}</summary>
     ${yes.length ? `<h4>${t('found')}</h4><ul>${yes.map(item).join('')}</ul>` : ''}${no.length ? `<h4>${t('missing')}</h4><ul class="soft">${no.map(item).join('')}</ul>` : ''}
     ${win.length ? `<h4>${t('periods')}</h4><ul>${win.map(s => `<li class="dt"><b>${pair(s)}</b><span>${span(s)}</span></li>`).join('')}</ul>${win.some(s => s.both) ? `<p class="small soft">${t('bothNote')}</p>` : ''}` : ''}
-    ${a.id === 'career' ? `<h4>${t('fieldsL')}</h4><p>${a.tenth.map(id => `${pn(id)}: ${w(FIELDS[id])}`).join('; ')}</p>` : ''}${a.id === 'foreign' ? `<p class="note" style="margin-top:14px">${t('country')}</p>` : ''}</details></article>`;
+    ${a.id === 'career' ? `<h4>${t('fieldsL')}</h4><p>${a.tenth.map(id => `${pn(id)}: ${w(FIELDS[id])}`).join('; ')}</p>` : ''}${a.id === 'foreign' ? `<p class="note" style="margin-top:14px">${t('country')}</p>` : ''}</details>${extra.footnote ? `<p class="small soft">${w(extra.footnote)}</p>` : ''}</article>`;
   }).join('');
 }
 function renderNumbers() {

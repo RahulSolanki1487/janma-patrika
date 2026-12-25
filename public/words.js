@@ -79,7 +79,7 @@ const KVAL = {
   gana: [['Deva', 'देव'], ['Manushya', 'मनुष्य'], ['Rakshasa', 'राक्षस']],
   nadi: [['Adi', 'आदि'], ['Madhya', 'मध्य'], ['Antya', 'अन्त्य']]
 };
-// Life areas: title, houses read, then one summary for weak, moderate and strong.
+// Life areas: title, one summary for weak, moderate and strong, then optional data: age gate, period labels and footnote.
 const AREAS = {
   foreign: [['Foreign travel and settlement', 'विदेश यात्रा और निवास'], [
     ['Few of the traditional signs of living abroad are here. The chart leans towards the homeland.', 'विदेश में बसने के पारंपरिक योग कम हैं। कुंडली का झुकाव जन्मभूमि की ओर है।'],
@@ -92,11 +92,19 @@ const AREAS = {
   marriage: [['Marriage', 'विवाह'], [
     ['Few of the supporting signs are here. Tradition reads this as marriage needing more time and patience, not as a refusal.', 'सहायक योग कम हैं। परंपरा इसे अधिक समय और धैर्य की ज़रूरत मानती है, मनाही नहीं।'],
     ['A fair number of supporting signs. Tradition reads a partnership that grows with adjustment.', 'सहायक योग ठीक-ठाक हैं। परंपरा इसे तालमेल से बढ़ने वाला रिश्ता मानती है।'],
-    ['Most of the supporting signs are here. Tradition reads a settled and helpful partnership.', 'अधिकतर सहायक योग हैं। परंपरा इसे स्थिर और सहयोगी रिश्ता मानती है।']]],
+    ['Most of the supporting signs are here. Tradition reads a settled and helpful partnership.', 'अधिकतर सहायक योग हैं। परंपरा इसे स्थिर और सहयोगी रिश्ता मानती है।']], { adult: ['The marriage reading is shown from age 18.', 'विवाह फल 18 वर्ष की आयु से दिखता है।'] }],
   money: [['Money', 'धन'], [
     ['Few of the wealth signs are here. Tradition reads income that depends on steady work and careful saving.', 'धन योग कम हैं। परंपरा इसे नियमित काम और संभली बचत पर टिकी आय मानती है।'],
     ['A fair number of wealth signs. Tradition reads regular income, with savings that build over time.', 'धन योग ठीक-ठाक हैं। परंपरा इसे नियमित आय और धीरे बढ़ती बचत मानती है।'],
-    ['Most of the wealth signs are here. Tradition reads good earning and an ability to hold on to it.', 'अधिकतर धन योग हैं। परंपरा इसे अच्छी आय और उसे सँभालने की क्षमता मानती है।']]]
+    ['Most of the wealth signs are here. Tradition reads good earning and an ability to hold on to it.', 'अधिकतर धन योग हैं। परंपरा इसे अच्छी आय और उसे सँभालने की क्षमता मानती है।']]],
+  children: [['Children', 'संतान'], [
+    ['Children are likely to come later, or after some effort and patience.*', 'संतान देर से, या कुछ प्रयास और धैर्य के बाद होने की संभावना है।*'],
+    ['Children are likely, possibly after some waiting.*', 'संतान होने की संभावना है, हो सकता है कुछ प्रतीक्षा के बाद।*'],
+    ['Children are strongly indicated, with a warm and supportive bond.*', 'संतान का प्रबल योग है, और उनसे स्नेह व सहयोग भरा रिश्ता रहने की संभावना है।*']], {
+    adult: ['The children reading is shown from age 18.', 'संतान फल 18 वर्ष की आयु से दिखता है।'],
+    periods: [['Likely period for a child now*', 'संतान का संभावित समय अभी*'], ['Next likely period for a child*', 'संतान का अगला संभावित समय*']],
+    footnote: ['* An assumption based on a general calculation, not a certain prediction. For questions about fertility or pregnancy, see a doctor.', '* यह सामान्य गणना पर आधारित अनुमान है, निश्चित भविष्यवाणी नहीं। प्रजनन या गर्भावस्था से जुड़े प्रश्नों के लिए डॉक्टर से मिलें।']
+  }]
 };
 const CHECKS = {
   f1: ['Rahu, planet of the foreign, in the 7th, 9th or 12th house', 'विदेश का कारक राहु 7, 9 या 12वें भाव में'],
@@ -122,7 +130,13 @@ const CHECKS = {
   w3: ['Lords of the 2nd, 9th and 11th linked (dhana yoga)', '2, 9 और 11वें के स्वामियों में संबंध (धन योग)'],
   w4: ['Gentle planets in the 2nd or 11th house', '2 या 11वें भाव में शुभ ग्रह'],
   w5: ['Lagna lord in the 2nd or 11th house', 'लग्नेश 2 या 11वें भाव में'],
-  w6: ['Jupiter, planet of wealth, well placed', 'धन का कारक गुरु अच्छी स्थिति में']
+  w6: ['Jupiter, planet of wealth, well placed', 'धन का कारक गुरु अच्छी स्थिति में'],
+  k1: ['5th lord (children) in a strong house', 'पंचमेश (संतान) शुभ भाव में'],
+  k2: ['Jupiter, planet of children, well placed', 'संतान का कारक गुरु अच्छी स्थिति में'],
+  k3: ['Gentle planets in the 5th house', '5वें भाव में शुभ ग्रह'],
+  k4: ['No hard planets in the 5th house', '5वें भाव में कोई क्रूर ग्रह नहीं'],
+  k5: ['Jupiter supports the 5th house or its lord', '5वें भाव या उसके स्वामी पर गुरु की कृपा'],
+  k6: ['5th lord exalted or in its own sign, in the birth or saptamsa (D7) chart', 'पंचमेश जन्म कुंडली या सप्तांश (D7) कुंडली में उच्च या स्वराशि में']
 };
 const FIELDS = {
   Sun: ['government, administration', 'सरकार, प्रशासन'], Moon: ['care, food, hospitality, the public', 'सेवा, भोजन, आतिथ्य, जनसंपर्क'], Mars: ['engineering, defence, property', 'इंजीनियरिंग, रक्षा, संपत्ति'],
@@ -130,11 +144,11 @@ const FIELDS = {
   Saturn: ['industry, operations, public service', 'उद्योग, संचालन, जनसेवा'], Rahu: ['technology, foreign firms, aviation', 'तकनीक, विदेशी कंपनियाँ, विमानन'], Ketu: ['research, analysis, healing arts', 'शोध, विश्लेषण, उपचार']
 };
 const TEXT = {
-  nLife: ['Life areas', 'जीवन'], life: ['Abroad, work, marriage and money', 'विदेश, करियर, विवाह और धन'], lifeHelp: ['How many of the traditional signs each chart has, and which periods in the next 10 years relate to them. These are signs to read, not predictions.', 'कुंडली में हर विषय के कितने पारंपरिक योग हैं, और अगले 10 वर्षों की कौन-सी दशाएँ उनसे जुड़ी हैं। ये संकेत हैं, भविष्यवाणी नहीं।'],
+  nLife: ['Life areas', 'जीवन'], life: ['Abroad, work, marriage, money and children', 'विदेश, करियर, विवाह, धन और संतान'], lifeHelp: ['How many of the traditional signs each chart has, and which periods in the next 10 years relate to them. These are signs to read, not certainties.', 'कुंडली में हर विषय के कितने पारंपरिक योग हैं, और अगले 10 वर्षों की कौन-सी दशाएँ उनसे जुड़ी हैं। ये संकेत हैं, निश्चित बातें नहीं।'],
   l0: ['Weak', 'कमज़ोर'], l1: ['Moderate', 'मध्यम'], l2: ['Strong', 'प्रबल'], nextp: ['Next related period', 'अगली संबंधित दशा'], nowp: ['Related period now', 'अभी संबंधित दशा'], nop: ['No related sub-period in the next 10 years.', 'अगले 10 वर्षों में कोई संबंधित अंतर्दशा नहीं।'],
   why: ['See the reasons and dates', 'कारण और तिथियाँ देखें'], found: ['Found in this chart', 'इस कुंडली में हैं'], missing: ['Not found', 'नहीं हैं'], periods: ['Related periods', 'संबंधित दशाएँ'], fieldsL: ['Fields tradition links to this chart', 'परंपरा में इस कुंडली से जुड़े क्षेत्र'],
   bothNote: ['Darker bars are periods where both the main and sub-period planets relate.', 'गहरी पट्टी में महादशा और अंतर्दशा दोनों के ग्रह संबंधित हैं।'], country: ['The rules speak of foreign lands in general. They can’t name a country such as the USA, or say whether a visa will come.', 'नियम केवल “विदेश” बताते हैं। वे अमेरिका जैसा देश या वीज़ा मिलना नहीं बता सकते।'],
-  adult: ['The marriage reading is shown from age 18.', 'विवाह फल 18 वर्ष की आयु से दिखता है।'], moonCount: ['Houses are counted from the Moon here, because the birth time is not known. Treat this section as rough.', 'जन्म समय ज्ञात न होने से यहाँ भाव चंद्र से गिने गए हैं। इसे मोटा अनुमान मानें।'],
+  moonCount: ['Houses are counted from the Moon here, because the birth time is not known. Treat this section as rough.', 'जन्म समय ज्ञात न होने से यहाँ भाव चंद्र से गिने गए हैं। इसे मोटा अनुमान मानें।'],
   how3: ['The weak, moderate and strong ratings are this app’s own count: six signs for each topic, with the main ones counting double. Other astrologers weigh them differently.', 'कमज़ोर, मध्यम और प्रबल का आकलन इसी ऐप का है: हर विषय के छह योग, जिनमें मुख्य योग दोगुने गिने जाते हैं। दूसरे ज्योतिषी इन्हें अलग तौलते हैं।'],
   app: ['Janma Patrika', 'जन्म पत्रिका'], tag: ['Kundli, dasha, matching and numerology from a birth date', 'जन्म तिथि से कुंडली, दशा, मिलान और अंक ज्योतिष'],
   nKundli: ['Reading', 'फल'], nPlanets: ['Planets', 'ग्रह'], nDasha: ['Dasha', 'दशा'], nNumbers: ['Numbers', 'अंक'], nMatch: ['Matching', 'मिलान'],
@@ -169,7 +183,7 @@ const TEXT = {
   pVtb: ['Varna, tara, bhakoot', 'वर्ण, तारा, भकूट'], cVtb: ['These match the linked pages; PyJHora agreed for 423, 334 and 498 of 500 couples, as it groups varna differently, its tara points look inverted and one bhakoot entry differs.', 'ये दिए गए पृष्ठों से मिलते हैं; PyJHora से 500 में से क्रमशः 423, 334 और 498 जोड़ों में मिलान हुआ, क्योंकि वह वर्ण को अलग बाँटता है, उसके तारा अंक उलटे लगते हैं और भकूट की एक प्रविष्टि अलग है।'],
   pTotal: ['Matching total', 'मिलान का कुल अंक'], cTotal: ['Raw totals agreed with PyJHora for only 100 of 500 couples, mainly because the two use different varna, vashya and yoni values and PyJHora’s tara points look inverted.', 'PyJHora से कुल अंक 500 में से केवल 100 जोड़ों में मिले, मुख्यतः इसलिए कि दोनों के वर्ण, वश्य और योनि के मान अलग हैं और PyJHora के तारा अंक उलटे लगते हैं।'],
   pNum: ['Numerology letter values', 'अंक ज्योतिष के अक्षर-मान'], cNum: ['All 26 Chaldean and all 26 Pythagorean values match the linked pages.', 'कैल्डियन और पाइथागोरियन के सभी 26-26 मान दिए गए पृष्ठों से मिलते हैं।'],
-  pOwn: ['Readings and scoring', 'फल और आकलन'], cOwn: ['Dasha themes, readings, life-area scoring and Hindi text have not been reviewed by an expert, and Mangal dosha and exalted or debilitated marks were not compared.', 'दशा के विषय, फल, जीवन-क्षेत्र का आकलन और हिन्दी पाठ किसी विशेषज्ञ ने नहीं जाँचे हैं, और मंगल दोष तथा उच्च-नीच चिह्नों की तुलना नहीं की गई।'],
+  pOwn: ['Readings and scoring', 'फल और आकलन'], cOwn: ['Dasha themes, readings, life-area scoring (including children) and Hindi text have not been reviewed by an expert, and Mangal dosha and exalted or debilitated marks were not compared.', 'दशा के विषय, फल, जीवन-क्षेत्र (संतान सहित) का आकलन और हिन्दी पाठ किसी विशेषज्ञ ने नहीं जाँचे हैं, और मंगल दोष तथा उच्च-नीच चिह्नों की तुलना नहीं की गई।'],
   srcZone: ['One known limit: for some places outside India, births in 1965 or earlier can get a wrong UTC offset from the browser’s time zone data, so enter coordinates and the offset by hand.', 'एक ज्ञात सीमा: भारत के बाहर कुछ स्थानों में 1965 या उससे पहले के जन्म के लिए ब्राउज़र के समय-क्षेत्र आँकड़े गलत UTC अंतर दे सकते हैं, इसलिए निर्देशांक और अंतर स्वयं भरें।'],
   oldZone: ['The time zone history for this place may be wrong for births up to 1965, by as much as 2 hours. Under “Place not listed? Enter coordinates”, enter the latitude, longitude and hours from UTC by hand.', 'इस स्थान का समय-क्षेत्र इतिहास 1965 तक के जन्मों के लिए 2 घंटे तक गलत हो सकता है। “स्थान सूची में नहीं? निर्देशांक भरें” में अक्षांश, देशांतर और UTC से घंटे स्वयं भरें।'],
   credit: ['Places from GeoNames (CC BY 4.0). Planet positions from Astronomy Engine (MIT).', 'स्थान: GeoNames (CC BY 4.0)। ग्रह स्थिति: Astronomy Engine (MIT)।'],
