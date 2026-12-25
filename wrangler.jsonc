@@ -1,0 +1,6 @@
+{
+  // Used when the repo is imported as a Cloudflare Worker with static assets.
+  "name": "janma-patrika",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" }
+}
